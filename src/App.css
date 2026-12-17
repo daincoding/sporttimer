@@ -1,0 +1,11 @@
+.app-shell {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+}
+
+.app-shell h1 {
+  margin: 0;
+}
