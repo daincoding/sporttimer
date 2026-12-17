@@ -14,7 +14,7 @@ Set up the repository as a runnable React + TypeScript web app with a minimal WI
 ### Acceptance Criteria
 - The app installs dependencies and runs locally.
 - A production build succeeds and TypeScript/lint checks can be run with documented commands.
-- The README explains how to install, run, test, check, and build the project, and describes the logging convention.
+- The root README is a concise GitHub-facing overview of the private project; `docs/DEVELOPMENT.md` preserves setup, run, test, check, build, and logging instructions.
 - The initial screen has a black background and white WIP text; reusable code has clear homes for components, hooks, validations, and types.
 - An automated test command runs successfully, and debug logs are suppressed in production.
 - WebStorm provides project run configurations for starting the app and running the test suite.
@@ -22,16 +22,17 @@ Set up the repository as a runnable React + TypeScript web app with a minimal WI
 # Technical Design
 
 ### Current Implementation
-The repository is a Vite React + TypeScript app with npm scripts, Oxlint, a black WIP screen, Vitest component tests, and a development-only logger. `docs/PROJECT_LOG.md` records the local project history.
+The repository is a Vite React + TypeScript app with npm scripts, Oxlint, a black WIP screen, Vitest component tests, and a development-only logger. `docs/PROJECT_LOG.md` records local project history.
 
 ### Key Decisions
 - Use Vite with its React + TypeScript template to provide a small, fast development setup and a standard production build suitable for later static hosting.
 - Replace the landing page with a black, white-text WIP placeholder; defer authentication and timer features until their requirements and hosting/backend needs are addressed.
 - Use explicit `components`, `hooks`, `validations`, and `types` directories, adding feature-specific code only when needed.
 - Add Vitest and React Testing Library for lightweight component tests, plus a small environment-aware logger that is quiet in production by default.
+- Keep the root README concise for GitHub and place detailed local development guidance in `docs/DEVELOPMENT.md`.
 
 ### Proposed Changes
-Keep the existing root scaffold and WIP placeholder. Establish the requested source folders, configure and test a small component test with Vitest/React Testing Library, add a lightweight development-only debug logger, configure WebStorm run targets for `npm run dev` and `npm test`, and document the structure and commands in the README.
+Keep the existing root scaffold and WIP placeholder. Establish the requested source folders, configure and test a small component test with Vitest/React Testing Library, add a lightweight development-only debug logger, configure WebStorm run targets for `npm run dev` and `npm test`, and document development guidance outside the concise GitHub-facing README.
 
 # Delivery Steps
 
@@ -61,11 +62,17 @@ The project has a documented test command and a passing test for the WIP screen.
 ### ✓ Step 5: Add debug logging and document/verify the setup
 The project has a small development-only logger, complete setup guidance, and passing checks.
 - Add a lightweight logger whose debug output is disabled in production by default.
-- Document the source layout, test command, and logging convention in `README.md`.
+- Document the source layout, test command, and logging convention in `docs/DEVELOPMENT.md`.
 - Run tests, lint, typecheck, and production build; update the local project log.
 
 ### ✓ Step 6: Add WebStorm run configurations
 WebStorm can start the development server and run the test suite from project-level configurations.
 - Add shareable `.run/` configurations for `npm run dev` and `npm test`.
-- Document how to select and use the configurations in `README.md`.
+- Document how to select and use the configurations in `docs/DEVELOPMENT.md`.
 - Validate the configuration files and update the local project log.
+
+### ✓ Step 7: Separate the project overview from development guidance
+The root README is a short GitHub-facing description of the private project, while existing setup instructions remain available in the local documentation folder.
+- Move the current README guidance into `docs/DEVELOPMENT.md`.
+- Replace the root README with a brief, polished description of the app’s aim and private-project status.
+- Update the local project log and verify the documentation changes.
