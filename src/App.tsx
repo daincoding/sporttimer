@@ -1,10 +1,16 @@
-import './App.css'
+import { useState } from 'react'
+import DebugConsole from './components/DebugConsole'
+import LoginPage from './components/LoginPage'
+import TimerPage from './components/TimerPage'
 
 function App() {
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+
   return (
-    <main className="app-shell">
-      <h1>WIP...</h1>
-    </main>
+    <>
+      {isPreviewOpen ? <TimerPage /> : <LoginPage onContinue={() => setIsPreviewOpen(true)} />}
+      <DebugConsole />
+    </>
   )
 }
 

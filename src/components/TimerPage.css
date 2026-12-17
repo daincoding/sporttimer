@@ -1,0 +1,61 @@
+.timer-page {
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(91 100 126 / 16%), transparent 48%),
+    #090a0d;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 72px 24px 32px;
+}
+
+.timer-placeholder {
+  animation: timer-arrive 500ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  max-width: 560px;
+  text-align: center;
+  width: 100%;
+}
+
+.timer-eyebrow {
+  color: #a3a5af;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin: 0 0 16px;
+}
+
+.timer-placeholder h1 {
+  color: #f5f5f7;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  margin: 0;
+}
+
+.timer-note {
+  color: #9b9da7;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 20px auto 0;
+  max-width: 380px;
+}
+
+@keyframes timer-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-placeholder {
+    animation: none;
+  }
+}
