@@ -4,11 +4,13 @@
     radial-gradient(ellipse at 50% 0%, rgb(91 100 126 / 16%), transparent 48%),
     #090a0d;
   display: flex;
+  height: 100vh;
+  height: 100dvh;
   justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: clip;
-  padding: 28px 20px;
+  min-height: 0;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top)) 20px
+    max(16px, env(safe-area-inset-bottom));
   position: relative;
 }
 

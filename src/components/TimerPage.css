@@ -2,9 +2,11 @@
   align-items: center;
   background-color: #090a0d;
   display: flex;
+  height: 100vh;
+  height: 100dvh;
   justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
   transition: background-color 900ms linear;
 }
@@ -69,8 +71,8 @@
   display: flex;
   justify-content: flex-end;
   position: fixed;
-  right: 16px;
-  top: 16px;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
   z-index: 21;
 }
 
@@ -277,7 +279,8 @@
 
 .timer-page--active {
   justify-content: center;
-  padding: 24px;
+  padding: max(16px, env(safe-area-inset-top)) 24px
+    max(16px, env(safe-area-inset-bottom));
 }
 
 .timer-session {
@@ -390,18 +393,179 @@
 }
 
 @media (max-width: 600px) {
+  .timer-page {
+    padding: max(64px, env(safe-area-inset-top)) 18px
+      max(16px, env(safe-area-inset-bottom));
+  }
+
+  .timer-eyebrow {
+    font-size: 9px;
+    margin-bottom: 8px;
+  }
+
+  .timer-greeting {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  .timer-setup-heading {
+    margin: 20px 0 14px;
+  }
+
+  .timer-setup-heading h2 {
+    font-size: 19px;
+  }
+
+  .timer-setup-heading p {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 6px;
+  }
+
+  .timer-settings {
+    padding: 16px;
+  }
+
+  .timer-slider {
+    margin-bottom: 12px;
+  }
+
+  .timer-slider-copy {
+    font-size: 13px;
+  }
+
+  .timer-slider input {
+    height: 32px;
+  }
+
+  .timer-actions {
+    margin-top: 16px;
+  }
+
+  .timer-actions button {
+    min-height: 48px;
+  }
+
+  .timer-error {
+    margin-top: 10px;
+  }
+
+  .timer-page--active {
+    padding: max(16px, env(safe-area-inset-top)) 18px
+      max(16px, env(safe-area-inset-bottom));
+  }
+
+  .timer-session-phase {
+    font-size: clamp(14px, 4vw, 21px);
+  }
+
+  .timer-session-round {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
   .timer-seconds {
-    font-size: clamp(7rem, 48vw, 32rem);
+    font-size: clamp(6.5rem, 42vw, 32rem);
+    margin: clamp(12px, 2vh, 20px) 0;
+  }
+
+  .timer-session-paused {
+    margin-top: 8px;
+  }
+
+  .timer-session-controls {
+    gap: 10px;
+    margin: clamp(16px, 3vh, 24px) auto 0;
+  }
+
+  .timer-session-control {
+    min-height: 48px;
   }
 }
 
 @media (max-width: 420px) {
   .timer-settings {
-    padding: 20px 17px;
+    padding: 15px 14px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .timer-page {
+    padding: max(52px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
+  }
+
+  .timer-setup {
+    display: grid;
+    column-gap: 20px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .timer-eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 4px;
+  }
+
+  .timer-greeting {
+    font-size: clamp(30px, 7vw, 40px);
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .timer-setup-heading {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 14px 0 0;
+  }
+
+  .timer-settings {
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    padding: 14px;
+  }
+
+  .timer-slider {
+    margin-bottom: 8px;
   }
 
   .timer-slider-copy {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .timer-slider input {
+    height: 28px;
+    margin-top: 2px;
+  }
+
+  .timer-actions {
+    margin-top: 10px;
+  }
+
+  .timer-actions button {
+    min-height: 44px;
+  }
+
+  .timer-page--active {
+    padding: max(48px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
+  }
+
+  .timer-seconds {
+    font-size: clamp(5rem, 40vh, 12rem);
+    margin: clamp(8px, 2vh, 12px) 0;
+  }
+
+  .timer-session-controls {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .timer-session-control {
+    min-height: 44px;
   }
 }
 
