@@ -6,7 +6,7 @@ import './LoginPage.css'
 const logger = createLogger('login')
 
 type LoginPageProps = {
-  onContinue: () => void
+  onContinue: (username: string) => void
 }
 
 function LoginPage({ onContinue }: LoginPageProps) {
@@ -64,8 +64,8 @@ function LoginPage({ onContinue }: LoginPageProps) {
             }
 
             setLoginError('')
-            logger.info('Prototype credentials accepted; opening timer preview')
-            onContinue()
+            logger.info('Prototype credentials accepted; opening timer')
+            onContinue(String(formData.get('username') ?? '').trim())
           }}
         >
           <div className="form-heading">

@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { clearLogEntries, getLogEntries } from './lib/logger'
@@ -28,6 +28,7 @@ describe('App', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllEnvs()
     clearLogEntries()
   })
@@ -47,12 +48,13 @@ describe('App', () => {
     renderApp()
     submitCredentials('Alex', 'alex-test-secret')
 
-    expect(screen.getByRole('heading', { name: 'Hello World' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hello Alex' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Timer Settings' })).toBeInTheDocument()
     expect(getLogEntries()).toContainEqual(
       expect.objectContaining({
         level: 'info',
         scope: 'login',
-        details: ['Prototype credentials accepted; opening timer preview'],
+        details: ['Prototype credentials accepted; opening timer'],
       }),
     )
   })
@@ -62,7 +64,7 @@ describe('App', () => {
     submitCredentials('Unknown user', 'wrong-test-secret')
 
     expect(screen.getByRole('alert')).toHaveTextContent('Name or password is incorrect.')
-    expect(screen.queryByRole('heading', { name: 'Hello World' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Hello Unknown user' })).not.toBeInTheDocument()
     expect(getLogEntries()).toContainEqual(
       expect.objectContaining({
         level: 'warn',
@@ -83,7 +85,7 @@ describe('App', () => {
     submitCredentials('Jens', 'jens-test-secret')
 
     expect(screen.getByRole('alert')).toHaveTextContent(/sign-in is not configured/i)
-    expect(screen.queryByRole('heading', { name: 'Hello World' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Hello Jens' })).not.toBeInTheDocument()
     expect(getLogEntries()).toContainEqual(
       expect.objectContaining({
         level: 'warn',
@@ -100,7 +102,7 @@ describe('App', () => {
 
     expect(screen.getByRole('dialog', { name: 'Console' })).toBeInTheDocument()
     expect(screen.getByText('Login screen opened')).toBeInTheDocument()
-    expect(screen.getByText('Prototype credentials accepted; opening timer preview')).toBeInTheDocument()
+    expect(screen.getByText('Prototype credentials accepted; opening timer')).toBeInTheDocument()
     expect(screen.getByText('Timer view opened')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'timer' } })
@@ -109,5 +111,106 @@ describe('App', () => {
 
     fireEvent.change(screen.getByLabelText('Filter by level'), { target: { value: 'error' } })
     expect(screen.getByText('No messages match these filters.')).toBeInTheDocument()
+  })
+
+  it('resets the sliders to the default timer settings', () => {
+    renderApp()
+    submitCredentials('Jens', 'jens-test-secret')
+
+    fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
+      target: { value: '12' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /seconds per repetition/i }), {
+      target: { value: '45' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /break between repetitions/i }), {
+      target: { value: '20' },
+    })
+
+    expect(screen.getByRole('slider', { name: /how many repeats/i })).toHaveValue('12')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+
+    expect(screen.getByRole('slider', { name: /how many repeats/i })).toHaveValue('8')
+    expect(screen.getByRole('slider', { name: /seconds per repetition/i })).toHaveValue('30')
+    expect(screen.getByRole('slider', { name: /break between repetitions/i })).toHaveValue('10')
+  })
+
+  it('counts down, runs work and break phases, and returns to timer settings', async () => {
+    vi.useFakeTimers()
+    renderApp()
+    submitCredentials('Jens', 'jens-test-secret')
+    fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
+      target: { value: '2' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /seconds per repetition/i }), {
+      target: { value: '5' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /break between repetitions/i }), {
+      target: { value: '5' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+    expect(screen.getByRole('timer')).toHaveTextContent('5')
+    expect(screen.getByText('Get ready')).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    expect(screen.getByRole('timer')).toHaveTextContent('5')
+    expect(screen.getByText('Repetition')).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    expect(screen.getByText('Break')).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    expect(screen.getByText('Repetition')).toBeInTheDocument()
+    expect(screen.getByText('2 of 2')).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    expect(screen.getByRole('heading', { name: 'Timer Settings' })).toBeInTheDocument()
+  })
+
+  it('pauses and resumes the timer without losing time, and stops back at settings', async () => {
+    vi.useFakeTimers()
+    renderApp()
+    submitCredentials('Jens', 'jens-test-secret')
+    fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
+      target: { value: '1' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /seconds per repetition/i }), {
+      target: { value: '5' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000)
+    })
+    expect(screen.getByRole('timer')).toHaveTextContent('3')
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
+    expect(screen.getByText('Paused')).toBeInTheDocument()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByRole('timer')).toHaveTextContent('3')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByText('Repetition')).toBeInTheDocument()
+    expect(screen.getByRole('timer')).toHaveTextContent('5')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(screen.getByRole('heading', { name: 'Timer Settings' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: /how many repeats/i })).toHaveValue('1')
+    expect(screen.getByRole('slider', { name: /seconds per repetition/i })).toHaveValue('5')
   })
 })
