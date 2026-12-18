@@ -38,10 +38,6 @@ export function clearLogEntries(): void {
 
 export function createLogger(scope: string): Logger {
   const write = (level: LogLevel, ...details: unknown[]) => {
-    if (!import.meta.env.DEV) {
-      return
-    }
-
     logEntries = [
       ...logEntries,
       { id: nextEntryId++, timestamp: Date.now(), level, scope, details },

@@ -90,7 +90,7 @@ function DebugConsole() {
           >
             <header className="debug-console-header">
               <div>
-                <p className="debug-console-eyebrow">LOCAL DIAGNOSTICS</p>
+                <p className="debug-console-eyebrow">SESSION DIAGNOSTICS</p>
                 <h2 id="debug-console-title">Console</h2>
               </div>
               <div className="debug-console-actions">

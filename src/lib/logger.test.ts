@@ -20,14 +20,20 @@ describe('createLogger', () => {
     expect(debug).toHaveBeenCalledWith('[sporttimer:timer]', 'round started', { round: 1 })
   })
 
-  it('does not write logs outside development', () => {
+  it('writes scoped logs in production', () => {
     vi.stubEnv('DEV', false)
     const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined)
 
     createLogger('timer').debug('round started')
 
-    expect(debug).not.toHaveBeenCalled()
-    expect(getLogEntries()).toHaveLength(0)
+    expect(debug).toHaveBeenCalledWith('[sporttimer:timer]', 'round started')
+    expect(getLogEntries()).toEqual([
+      expect.objectContaining({
+        level: 'debug',
+        scope: 'timer',
+        details: ['round started'],
+      }),
+    ])
   })
 
   it('publishes scoped log entries to subscribers', () => {
