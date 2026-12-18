@@ -219,13 +219,6 @@
   min-width: 0;
 }
 
-.timer-slider-copy output {
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .timer-slider input[type='range'] {
   accent-color: #a3f0d1;
   display: block;
@@ -235,19 +228,19 @@
   width: 100%;
 }
 
-.timer-rounds-value {
+.timer-setting-value {
   align-items: center;
   display: flex;
   gap: 5px;
   white-space: nowrap;
 }
 
-.timer-rounds-value > span {
+.timer-setting-value > span {
   color: #fff;
   font-weight: 600;
 }
 
-.timer-rounds-input {
+.timer-setting-input {
   background: rgb(255 255 255 / 6%);
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 8px;

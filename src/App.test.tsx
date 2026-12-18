@@ -203,6 +203,30 @@ describe('App', () => {
     expect(screen.getByRole('slider', { name: /break between repetitions/i })).toHaveValue('10')
   })
 
+  it('allows direct entry for every timer setting and enforces duration limits on blur', () => {
+    renderApp()
+    submitPassphrase('current-test-passphrase')
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: /how many repeats/i }), {
+      target: { value: '12' },
+    })
+    fireEvent.change(screen.getByRole('spinbutton', { name: /seconds per repetition/i }), {
+      target: { value: '45' },
+    })
+    fireEvent.change(screen.getByRole('spinbutton', { name: /break between repetitions/i }), {
+      target: { value: '2' },
+    })
+
+    expect(screen.getByRole('slider', { name: /how many repeats/i })).toHaveValue('12')
+    expect(screen.getByRole('slider', { name: /seconds per repetition/i })).toHaveValue('45')
+    expect(screen.getByRole('slider', { name: /break between repetitions/i })).toHaveValue('10')
+
+    fireEvent.blur(screen.getByRole('spinbutton', { name: /break between repetitions/i }))
+
+    expect(screen.getByRole('spinbutton', { name: /break between repetitions/i })).toHaveValue(5)
+    expect(screen.getByRole('slider', { name: /break between repetitions/i })).toHaveValue('5')
+  })
+
   it('counts down, runs work and break phases, and returns to timer settings', async () => {
     vi.useFakeTimers()
     renderApp()

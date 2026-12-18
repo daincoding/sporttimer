@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { TIMER_COPY, TIMER_LIMITS } from '../constants/timer'
 import type { TimerSettings } from '../types/timer'
 
@@ -10,6 +10,67 @@ type TimerSettingsFormProps = {
   settings: TimerSettings
 }
 
+type TimerSettingInputProps = {
+  id: string
+  labelId: string
+  max: number
+  min: number
+  onChange: (value: number) => void
+  unit: string
+  value: number
+}
+
+function TimerSettingInput({ id, labelId, max, min, onChange, unit, value }: TimerSettingInputProps) {
+  const [inputState, setInputState] = useState({ value, text: String(value) })
+
+  if (inputState.value !== value) {
+    setInputState({ value, text: String(value) })
+  }
+
+  const commitInput = () => {
+    const parsedValue = Number(inputState.text)
+    const committedValue =
+      inputState.text.trim() && Number.isFinite(parsedValue)
+        ? Math.min(max, Math.max(min, Math.round(parsedValue)))
+        : value
+
+    setInputState({ value, text: String(committedValue) })
+    if (committedValue !== value) {
+      onChange(committedValue)
+    }
+  }
+
+  return (
+    <span className="timer-setting-value">
+      <input
+        aria-labelledby={labelId}
+        className="timer-setting-input"
+        id={id}
+        max={max}
+        min={min}
+        onBlur={commitInput}
+        onChange={(event) => {
+          const nextInputValue = event.currentTarget.value
+          setInputState({ value, text: nextInputValue })
+          const parsedValue = Number(nextInputValue)
+          if (
+            nextInputValue !== '' &&
+            Number.isInteger(parsedValue) &&
+            parsedValue >= min &&
+            parsedValue <= max
+          ) {
+            onChange(parsedValue)
+          }
+        }}
+        step="1"
+        type="number"
+        value={inputState.text}
+      />
+      <span>{unit}</span>
+    </span>
+  )
+}
+
 function TimerSettingsForm({
   error,
   onReset,
@@ -17,28 +78,6 @@ function TimerSettingsForm({
   onStart,
   settings,
 }: TimerSettingsFormProps) {
-  const [roundsInput, setRoundsInput] = useState(String(settings.rounds))
-
-  useEffect(() => {
-    setRoundsInput(String(settings.rounds))
-  }, [settings.rounds])
-
-  const commitRoundsInput = () => {
-    const parsedRounds = Number(roundsInput)
-    const rounds =
-      roundsInput.trim() && Number.isFinite(parsedRounds)
-        ? Math.min(
-            TIMER_LIMITS.rounds.max,
-            Math.max(TIMER_LIMITS.rounds.min, Math.round(parsedRounds)),
-          )
-        : settings.rounds
-
-    setRoundsInput(String(rounds))
-    if (rounds !== settings.rounds) {
-      onSettingsChange({ ...settings, rounds })
-    }
-  }
-
   return (
     <form
       className="timer-settings"
@@ -49,35 +88,18 @@ function TimerSettingsForm({
     >
       <div className="timer-slider">
         <div className="timer-slider-copy">
-          <label id="rounds-label" htmlFor="rounds">
+          <label id="rounds-label" htmlFor="rounds-value">
             {TIMER_COPY.roundsLabel}
           </label>
-          <span className="timer-rounds-value">
-            <input
-              aria-labelledby="rounds-label"
-              className="timer-rounds-input"
-              id="rounds-value"
-              max={TIMER_LIMITS.rounds.max}
-              min={TIMER_LIMITS.rounds.min}
-              onBlur={commitRoundsInput}
-              onChange={(event) => {
-                const value = event.currentTarget.value
-                setRoundsInput(value)
-                const rounds = Number(value)
-                if (
-                  value !== '' &&
-                  Number.isInteger(rounds) &&
-                  rounds >= TIMER_LIMITS.rounds.min &&
-                  rounds <= TIMER_LIMITS.rounds.max
-                ) {
-                  onSettingsChange({ ...settings, rounds })
-                }
-              }}
-              type="number"
-              value={roundsInput}
-            />
-            <span>{TIMER_COPY.roundsUnit}</span>
-          </span>
+          <TimerSettingInput
+            id="rounds-value"
+            labelId="rounds-label"
+            max={TIMER_LIMITS.rounds.max}
+            min={TIMER_LIMITS.rounds.min}
+            onChange={(rounds) => onSettingsChange({ ...settings, rounds })}
+            unit={TIMER_COPY.roundsUnit}
+            value={settings.rounds}
+          />
         </div>
         <input
           aria-labelledby="rounds-label"
@@ -96,14 +118,25 @@ function TimerSettingsForm({
         </span>
       </div>
 
-      <label className="timer-slider" htmlFor="repetition-seconds">
-        <span className="timer-slider-copy">
-          <span>{TIMER_COPY.repetitionLabel}</span>
-          <output htmlFor="repetition-seconds">
-            {settings.repetitionSeconds} {TIMER_COPY.secondsUnit}
-          </output>
-        </span>
+      <div className="timer-slider">
+        <div className="timer-slider-copy">
+          <label id="repetition-seconds-label" htmlFor="repetition-seconds-value">
+            {TIMER_COPY.repetitionLabel}
+          </label>
+          <TimerSettingInput
+            id="repetition-seconds-value"
+            labelId="repetition-seconds-label"
+            max={TIMER_LIMITS.repetitionSeconds.max}
+            min={TIMER_LIMITS.repetitionSeconds.min}
+            onChange={(repetitionSeconds) =>
+              onSettingsChange({ ...settings, repetitionSeconds })
+            }
+            unit={TIMER_COPY.secondsUnit}
+            value={settings.repetitionSeconds}
+          />
+        </div>
         <input
+          aria-labelledby="repetition-seconds-label"
           id="repetition-seconds"
           max={TIMER_LIMITS.repetitionSeconds.max}
           min={TIMER_LIMITS.repetitionSeconds.min}
@@ -117,16 +150,25 @@ function TimerSettingsForm({
           <span>{TIMER_LIMITS.repetitionSeconds.min}</span>
           <span>{TIMER_LIMITS.repetitionSeconds.max}</span>
         </span>
-      </label>
+      </div>
 
-      <label className="timer-slider" htmlFor="break-seconds">
-        <span className="timer-slider-copy">
-          <span>{TIMER_COPY.breakLabel}</span>
-          <output htmlFor="break-seconds">
-            {settings.breakSeconds} {TIMER_COPY.secondsUnit}
-          </output>
-        </span>
+      <div className="timer-slider">
+        <div className="timer-slider-copy">
+          <label id="break-seconds-label" htmlFor="break-seconds-value">
+            {TIMER_COPY.breakLabel}
+          </label>
+          <TimerSettingInput
+            id="break-seconds-value"
+            labelId="break-seconds-label"
+            max={TIMER_LIMITS.breakSeconds.max}
+            min={TIMER_LIMITS.breakSeconds.min}
+            onChange={(breakSeconds) => onSettingsChange({ ...settings, breakSeconds })}
+            unit={TIMER_COPY.secondsUnit}
+            value={settings.breakSeconds}
+          />
+        </div>
         <input
+          aria-labelledby="break-seconds-label"
           id="break-seconds"
           max={TIMER_LIMITS.breakSeconds.max}
           min={TIMER_LIMITS.breakSeconds.min}
@@ -140,7 +182,7 @@ function TimerSettingsForm({
           <span>{TIMER_LIMITS.breakSeconds.min}</span>
           <span>{TIMER_LIMITS.breakSeconds.max}</span>
         </span>
-      </label>
+      </div>
 
       <div className="timer-actions">
         <button className="timer-start-button" type="submit">
