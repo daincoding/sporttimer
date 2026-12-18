@@ -4,6 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { clearLogEntries, getLogEntries } from './lib/logger'
 
+const playedAudioFiles: string[] = []
+
+class MockAudio {
+  currentTime = 0
+  preload = ''
+  readonly src: string
+  load = vi.fn()
+  play = vi.fn(() => {
+    playedAudioFiles.push(this.src)
+    return Promise.resolve()
+  })
+
+  constructor(src: string) {
+    this.src = src
+  }
+}
+
 function renderApp() {
   return render(
     <StrictMode>
@@ -12,59 +29,114 @@ function renderApp() {
   )
 }
 
-function submitCredentials(username: string, password: string) {
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: username } })
-  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } })
-  fireEvent.submit(screen.getByRole('form', { name: 'Sign in' }))
+function submitPassphrase(passphrase: string) {
+  fireEvent.change(screen.getByLabelText('Passphrase'), { target: { value: passphrase } })
+  fireEvent.submit(screen.getByRole('form', { name: 'Passphrase entry' }))
 }
 
 describe('App', () => {
   beforeEach(() => {
     clearLogEntries()
-    vi.stubEnv('VITE_LOGIN_JENS_USERNAME', 'Jens')
-    vi.stubEnv('VITE_LOGIN_JENS_PASSWORD', 'jens-test-secret')
-    vi.stubEnv('VITE_LOGIN_ALEX_USERNAME', 'Alex')
-    vi.stubEnv('VITE_LOGIN_ALEX_PASSWORD', 'alex-test-secret')
+    playedAudioFiles.length = 0
+    vi.stubGlobal('Audio', MockAudio)
+    vi.stubEnv('VITE_LOGIN_PASSWORD', 'current-test-passphrase')
   })
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
     vi.unstubAllEnvs()
     clearLogEntries()
   })
 
-  it('renders the mobile-first sign-in form with the prototype security notice', () => {
+  it('renders only the passphrase field and Continue on the login screen', () => {
     renderApp()
 
-    expect(screen.getByRole('heading', { name: 'Find your rhythm.' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Name')).toHaveAttribute('placeholder', 'Jens')
-    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+    expect(screen.getByLabelText('Passphrase')).toHaveAttribute('type', 'password')
+    expect(screen.getByPlaceholderText('Passphrase')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
-    expect(screen.getByText(/prototype only.*not secure access control/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open debug console' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+    expect(screen.queryByText(/sporttimer|work in progress|prototype only/i)).not.toBeInTheDocument()
   })
 
-  it('opens the timer only for a matching configured account', () => {
+  it('opens the timer for the configured passphrase and shows the fixed greeting', () => {
     renderApp()
-    submitCredentials('Alex', 'alex-test-secret')
+    submitPassphrase('current-test-passphrase')
 
-    expect(screen.getByRole('heading', { name: 'Hello Alex' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hello Jens' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Timer Settings' })).toBeInTheDocument()
     expect(getLogEntries()).toContainEqual(
       expect.objectContaining({
         level: 'info',
         scope: 'login',
-        details: ['Prototype credentials accepted; opening timer'],
+        details: ['Passphrase accepted; opening timer'],
       }),
     )
   })
 
+  it('shows opt-in modifiers and restores their defaults with Reset', () => {
+    renderApp()
+    submitPassphrase('current-test-passphrase')
+
+    const modifierMenuButton = screen.getByRole('button', { name: 'Fun modifiers' })
+    expect(modifierMenuButton.closest('form')).toBeNull()
+    expect(modifierMenuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('checkbox', { name: 'Jens Modifier' })).not.toBeInTheDocument()
+
+    fireEvent.click(modifierMenuButton)
+    const jensCheckbox = screen.getByRole('checkbox', { name: 'Jens Modifier' })
+    const ralfCheckbox = screen.getByRole('checkbox', { name: 'Ralf Modifier' })
+    const alexCheckbox = screen.getByRole('checkbox', { name: 'Alex Modifier' })
+    const jensDescription =
+      'Adds a random decimal countdown to the final second of each repetition.'
+
+    expect(modifierMenuButton).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.queryByText(jensDescription)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Information about Jens Modifier' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(jensDescription)
+    fireEvent.pointerDown(ralfCheckbox)
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+    expect(jensCheckbox).not.toBeChecked()
+    expect(ralfCheckbox).not.toBeChecked()
+    expect(alexCheckbox).not.toBeChecked()
+
+    fireEvent.click(jensCheckbox)
+    expect(jensCheckbox).toBeChecked()
+    fireEvent.click(alexCheckbox)
+    expect(jensCheckbox).not.toBeChecked()
+    expect(alexCheckbox).toBeChecked()
+    fireEvent.click(ralfCheckbox)
+    expect(jensCheckbox).not.toBeChecked()
+    expect(ralfCheckbox).toBeChecked()
+    expect(alexCheckbox).not.toBeChecked()
+    fireEvent.click(ralfCheckbox)
+    expect(jensCheckbox).not.toBeChecked()
+    expect(ralfCheckbox).not.toBeChecked()
+    expect(alexCheckbox).not.toBeChecked()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(modifierMenuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(modifierMenuButton).toHaveFocus()
+
+    fireEvent.click(modifierMenuButton)
+    fireEvent.pointerDown(document.body)
+    expect(modifierMenuButton).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(modifierMenuButton)
+    expect(screen.getByRole('checkbox', { name: /Jens Modifier/ })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Ralf Modifier/ })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Alex Modifier/ })).not.toBeChecked()
+  })
+
   it('rejects invalid credentials and logs a warning without submitted values', () => {
     renderApp()
-    submitCredentials('Unknown user', 'wrong-test-secret')
+    submitPassphrase('wrong-test-passphrase')
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Name or password is incorrect.')
-    expect(screen.queryByRole('heading', { name: 'Hello Unknown user' })).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Passphrase is incorrect.')
+    expect(screen.queryByRole('heading', { name: 'Hello Jens' })).not.toBeInTheDocument()
     expect(getLogEntries()).toContainEqual(
       expect.objectContaining({
         level: 'warn',
@@ -72,17 +144,13 @@ describe('App', () => {
         details: ['Sign-in rejected'],
       }),
     )
-    expect(JSON.stringify(getLogEntries())).not.toContain('Unknown user')
-    expect(JSON.stringify(getLogEntries())).not.toContain('wrong-test-secret')
+    expect(JSON.stringify(getLogEntries())).not.toContain('wrong-test-passphrase')
   })
 
   it('does not continue when no credentials are configured', () => {
-    vi.stubEnv('VITE_LOGIN_JENS_USERNAME', '')
-    vi.stubEnv('VITE_LOGIN_JENS_PASSWORD', '')
-    vi.stubEnv('VITE_LOGIN_ALEX_USERNAME', '')
-    vi.stubEnv('VITE_LOGIN_ALEX_PASSWORD', '')
+    vi.stubEnv('VITE_LOGIN_PASSWORD', '')
     renderApp()
-    submitCredentials('Jens', 'jens-test-secret')
+    submitPassphrase('current-test-passphrase')
 
     expect(screen.getByRole('alert')).toHaveTextContent(/sign-in is not configured/i)
     expect(screen.queryByRole('heading', { name: 'Hello Jens' })).not.toBeInTheDocument()
@@ -90,19 +158,19 @@ describe('App', () => {
       expect.objectContaining({
         level: 'warn',
         scope: 'login',
-        details: ['Sign-in unavailable because credentials are not configured'],
+        details: ['Sign-in unavailable because the passphrase is not configured'],
       }),
     )
   })
 
   it('shows login and timer logs and filters by level and category', () => {
     renderApp()
-    submitCredentials('Jens', 'jens-test-secret')
+    submitPassphrase('current-test-passphrase')
     fireEvent.click(screen.getByRole('button', { name: 'Open debug console' }))
 
     expect(screen.getByRole('dialog', { name: 'Console' })).toBeInTheDocument()
     expect(screen.getByText('Login screen opened')).toBeInTheDocument()
-    expect(screen.getByText('Prototype credentials accepted; opening timer')).toBeInTheDocument()
+    expect(screen.getByText('Passphrase accepted; opening timer')).toBeInTheDocument()
     expect(screen.getByText('Timer view opened')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'timer' } })
@@ -115,7 +183,7 @@ describe('App', () => {
 
   it('resets the sliders to the default timer settings', () => {
     renderApp()
-    submitCredentials('Jens', 'jens-test-secret')
+    submitPassphrase('current-test-passphrase')
 
     fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
       target: { value: '12' },
@@ -138,7 +206,7 @@ describe('App', () => {
   it('counts down, runs work and break phases, and returns to timer settings', async () => {
     vi.useFakeTimers()
     renderApp()
-    submitCredentials('Jens', 'jens-test-secret')
+    submitPassphrase('current-test-passphrase')
     fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
       target: { value: '2' },
     })
@@ -152,12 +220,19 @@ describe('App', () => {
 
     expect(screen.getByRole('timer')).toHaveTextContent('5')
     expect(screen.getByText('Get ready')).toBeInTheDocument()
+    expect(screen.getByRole('timer').parentElement).toHaveClass('timer-session-display')
+    expect(screen.getByText('Get ready').parentElement).toBe(screen.getByRole('timer').parentElement)
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000)
     })
     expect(screen.getByRole('timer')).toHaveTextContent('5')
     expect(screen.getByText('Repetition')).toBeInTheDocument()
+    expect(playedAudioFiles).toEqual([
+      '/sounds/final-seconds-beep.mp3',
+      '/sounds/sport-whistle.mp3',
+      '/sounds/final-seconds-beep.mp3',
+    ])
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000)
@@ -179,7 +254,7 @@ describe('App', () => {
   it('pauses and resumes the timer without losing time, and stops back at settings', async () => {
     vi.useFakeTimers()
     renderApp()
-    submitCredentials('Jens', 'jens-test-secret')
+    submitPassphrase('current-test-passphrase')
     fireEvent.change(screen.getByRole('slider', { name: /how many repeats/i }), {
       target: { value: '1' },
     })

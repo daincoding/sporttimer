@@ -4,22 +4,20 @@ import LoginPage from './components/LoginPage'
 import TimerPage from './components/TimerPage'
 
 function App() {
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [username, setUsername] = useState('')
+  const [isTimerOpen, setIsTimerOpen] = useState(false)
 
   return (
     <>
-      {isPreviewOpen ? (
-        <TimerPage username={username} />
+      {isTimerOpen ? (
+        <TimerPage />
       ) : (
         <LoginPage
-          onContinue={(name) => {
-            setUsername(name)
-            setIsPreviewOpen(true)
+          onContinue={() => {
+            setIsTimerOpen(true)
           }}
         />
       )}
-      <DebugConsole />
+      {isTimerOpen && <DebugConsole />}
     </>
   )
 }

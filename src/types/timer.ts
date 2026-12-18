@@ -4,6 +4,12 @@ export type TimerSettings = {
   breakSeconds: number
 }
 
+export type TimerModifiers = {
+  jens: boolean
+  ralf: boolean
+  alex: boolean
+}
+
 export type ActiveTimerPhase = 'countdown' | 'work' | 'break'
 
 export type TimerSnapshot = {
@@ -11,4 +17,20 @@ export type TimerSnapshot = {
   secondsRemaining: number
   round: number
   progress: number
+}
+
+export type TimerPlanStage = {
+  secondsRemaining: number
+  durationMilliseconds: number
+}
+
+export type TimerPlanPhase = {
+  phase: ActiveTimerPhase
+  round: number
+  stages: TimerPlanStage[]
+}
+
+export type TimerPlan = {
+  phases: TimerPlanPhase[]
+  durationMilliseconds: number
 }

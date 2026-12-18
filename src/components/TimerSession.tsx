@@ -12,6 +12,9 @@ type TimerSessionProps = {
 }
 
 function TimerSession({ isPaused, onPause, onResume, onStop, snapshot, settings }: TimerSessionProps) {
+  const displaySeconds = Number.isInteger(snapshot.secondsRemaining)
+    ? String(snapshot.secondsRemaining)
+    : snapshot.secondsRemaining.toFixed(1)
   const phaseLabel =
     snapshot.phase === 'countdown'
       ? TIMER_COPY.countdownLabel
@@ -20,17 +23,26 @@ function TimerSession({ isPaused, onPause, onResume, onStop, snapshot, settings 
         : TIMER_COPY.breakPhaseLabel
 
   return (
-    <section className="timer-session" aria-label={isPaused ? TIMER_COPY.pausedLabel : phaseLabel}>
-      <p className="timer-session-phase">{phaseLabel}</p>
-      {isPaused && <p className="timer-session-paused" role="status">{TIMER_COPY.pausedLabel}</p>}
-      {snapshot.phase !== 'countdown' && (
-        <p className="timer-session-round">
-          {TIMER_COPY.roundOf(snapshot.round, settings.rounds)}
+    <section
+      className="timer-session"
+      aria-label={isPaused ? TIMER_COPY.pausedLabel : phaseLabel}
+    >
+      <div className="timer-session-display">
+        <p className="timer-session-phase">{phaseLabel}</p>
+        {isPaused && (
+          <p className="timer-session-paused" role="status">
+            {TIMER_COPY.pausedLabel}
+          </p>
+        )}
+        {snapshot.phase !== 'countdown' && (
+          <p className="timer-session-round">
+            {TIMER_COPY.roundOf(snapshot.round, settings.rounds)}
+          </p>
+        )}
+        <p className="timer-seconds" role="timer" aria-label={`${displaySeconds} seconds`}>
+          {displaySeconds}
         </p>
-      )}
-      <p className="timer-seconds" role="timer" aria-label={`${snapshot.secondsRemaining} seconds`}>
-        {snapshot.secondsRemaining}
-      </p>
+      </div>
       <TimerControls
         isPaused={isPaused}
         onPause={onPause}
