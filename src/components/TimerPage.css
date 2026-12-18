@@ -215,6 +215,10 @@
   min-width: 0;
 }
 
+.timer-slider-copy > label:first-child {
+  min-width: 0;
+}
+
 .timer-slider-copy output {
   color: #fff;
   font-variant-numeric: tabular-nums;
@@ -222,13 +226,40 @@
   white-space: nowrap;
 }
 
-.timer-slider input {
+.timer-slider input[type='range'] {
   accent-color: #a3f0d1;
   display: block;
   height: 34px;
   margin: 5px 0 0;
   touch-action: pan-y;
   width: 100%;
+}
+
+.timer-rounds-value {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.timer-rounds-value > span {
+  color: #fff;
+  font-weight: 600;
+}
+
+.timer-rounds-input {
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #fff;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  height: 32px;
+  padding: 2px 5px;
+  text-align: center;
+  width: 54px;
 }
 
 .timer-slider-limits {
@@ -440,7 +471,7 @@
     font-size: 13px;
   }
 
-  .timer-slider input {
+  .timer-slider input[type='range'] {
     height: 32px;
   }
 
@@ -542,7 +573,7 @@
     font-size: 12px;
   }
 
-  .timer-slider input {
+  .timer-slider input[type='range'] {
     height: 28px;
     margin-top: 2px;
   }

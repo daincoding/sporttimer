@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { TIMER_COPY, TIMER_LIMITS } from '../constants/timer'
 import type { TimerSettings } from '../types/timer'
 
@@ -16,6 +17,28 @@ function TimerSettingsForm({
   onStart,
   settings,
 }: TimerSettingsFormProps) {
+  const [roundsInput, setRoundsInput] = useState(String(settings.rounds))
+
+  useEffect(() => {
+    setRoundsInput(String(settings.rounds))
+  }, [settings.rounds])
+
+  const commitRoundsInput = () => {
+    const parsedRounds = Number(roundsInput)
+    const rounds =
+      roundsInput.trim() && Number.isFinite(parsedRounds)
+        ? Math.min(
+            TIMER_LIMITS.rounds.max,
+            Math.max(TIMER_LIMITS.rounds.min, Math.round(parsedRounds)),
+          )
+        : settings.rounds
+
+    setRoundsInput(String(rounds))
+    if (rounds !== settings.rounds) {
+      onSettingsChange({ ...settings, rounds })
+    }
+  }
+
   return (
     <form
       className="timer-settings"
@@ -24,14 +47,40 @@ function TimerSettingsForm({
         onStart()
       }}
     >
-      <label className="timer-slider" htmlFor="rounds">
-        <span className="timer-slider-copy">
-          <span>{TIMER_COPY.roundsLabel}</span>
-          <output htmlFor="rounds">
-            {settings.rounds} {TIMER_COPY.roundsUnit}
-          </output>
-        </span>
+      <div className="timer-slider">
+        <div className="timer-slider-copy">
+          <label id="rounds-label" htmlFor="rounds">
+            {TIMER_COPY.roundsLabel}
+          </label>
+          <span className="timer-rounds-value">
+            <input
+              aria-labelledby="rounds-label"
+              className="timer-rounds-input"
+              id="rounds-value"
+              max={TIMER_LIMITS.rounds.max}
+              min={TIMER_LIMITS.rounds.min}
+              onBlur={commitRoundsInput}
+              onChange={(event) => {
+                const value = event.currentTarget.value
+                setRoundsInput(value)
+                const rounds = Number(value)
+                if (
+                  value !== '' &&
+                  Number.isInteger(rounds) &&
+                  rounds >= TIMER_LIMITS.rounds.min &&
+                  rounds <= TIMER_LIMITS.rounds.max
+                ) {
+                  onSettingsChange({ ...settings, rounds })
+                }
+              }}
+              type="number"
+              value={roundsInput}
+            />
+            <span>{TIMER_COPY.roundsUnit}</span>
+          </span>
+        </div>
         <input
+          aria-labelledby="rounds-label"
           id="rounds"
           max={TIMER_LIMITS.rounds.max}
           min={TIMER_LIMITS.rounds.min}
@@ -45,7 +94,7 @@ function TimerSettingsForm({
           <span>{TIMER_LIMITS.rounds.min}</span>
           <span>{TIMER_LIMITS.rounds.max}</span>
         </span>
-      </label>
+      </div>
 
       <label className="timer-slider" htmlFor="repetition-seconds">
         <span className="timer-slider-copy">
