@@ -14,6 +14,7 @@
 .timer-setup {
   animation: timer-arrive 500ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
   max-width: 480px;
+  min-width: 0;
   width: 100%;
 }
 
@@ -58,6 +59,7 @@
   border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 22px;
   box-shadow: 0 28px 80px rgb(0 0 0 / 34%), inset 0 1px rgb(255 255 255 / 3%);
+  min-width: 0;
   padding: 22px;
 }
 
@@ -206,6 +208,11 @@
   font-size: 14px;
   font-weight: 500;
   gap: 12px;
+  min-width: 0;
+}
+
+.timer-slider-copy > span:first-child {
+  min-width: 0;
 }
 
 .timer-slider-copy output {
@@ -233,7 +240,7 @@
 .timer-actions {
   display: grid;
   gap: 10px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 29px;
 }
 
